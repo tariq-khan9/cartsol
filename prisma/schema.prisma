@@ -1,0 +1,561 @@
+// Cartsol v1. PostgreSQL + Prisma 7.
+//
+// Conventions
+// - *Minor = integer paisa, PKR only (100 = PKR 1). PKR 2,500 = 250000.
+// - All timestamps are timestamptz (UTC). Shop.timezone is used for reporting only.
+// - Every tenant row carries shopId. Composite FKs that include shopId make
+//   cross-shop references impossible. They do NOT filter reads: scope every query.
+// - Partial unique indexes and CHECKs live in the *_constraints migration.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MembershipRole {
+  OWNER
+  OPERATOR
+}
+
+enum AuthTokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum IntegrationCategory {
+  MESSAGING
+  COURIER
+  PAYMENT
+}
+
+enum IntegrationStatus {
+  CONNECTED
+  ACTION_REQUIRED
+  DISCONNECTED
+}
+
+enum ConversationStatus {
+  OPEN
+  CLOSED
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+  LOCATION
+  OTHER
+}
+
+enum ExtractionStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum OrderStatus {
+  DRAFT
+  CONFIRMED
+  CANCELLED
+}
+
+enum BookingStatus {
+  PENDING
+  BOOKED
+  FAILED
+  UNCERTAIN // timeout or ambiguous reply: reconcile before any new booking
+}
+
+enum DeliveryStatus {
+  PENDING
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  RETURNED
+  CANCELLED
+  EXCEPTION
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum WebhookStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+// ---------------------------------------------------------------- Identity
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique // lowercase, CHECK
+  name            String?
+  passwordHash    String? // null for Google-only accounts
+  emailVerifiedAt DateTime? @db.Timestamptz(3)
+  disabledAt      DateTime? @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+
+  identities  AuthIdentity[]
+  sessions    Session[]
+  tokens      AuthToken[]
+  memberships Membership[]
+}
+
+model AuthIdentity {
+  id             String   @id @default(cuid())
+  userId         String
+  provider       String // "google"
+  providerUserId String
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@unique([userId, provider])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  tokenHash    String   @unique
+  activeShopId String?
+  expiresAt    DateTime @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeMembership Membership? @relation(fields: [activeShopId, userId], references: [shopId, userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuthToken {
+  id        String           @id @default(cuid())
+  userId    String
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique
+  expiresAt DateTime         @db.Timestamptz(3)
+  usedAt    DateTime?        @db.Timestamptz(3)
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+}
+
+// ---------------------------------------------------------------- Tenancy
+
+model Shop {
+  id            String    @id @default(cuid())
+  name          String
+  description   String?
+  timezone      String    @default("Asia/Karachi")
+  deactivatedAt DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+
+  memberships  Membership[]
+  integrations Integration[]
+  customers    Customer[]
+  products     Product[]
+  orders       Order[]
+  subscription Subscription?
+}
+
+model Membership {
+  shopId     String
+  userId     String
+  role       MembershipRole @default(OPERATOR)
+  disabledAt DateTime?      @db.Timestamptz(3)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @db.Timestamptz(3)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  sessions        Session[]
+  createdOrders   Order[]   @relation("OrderCreatedBy")
+  confirmedOrders Order[]   @relation("OrderConfirmedBy")
+
+  @@id([shopId, userId])
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------- Integrations
+
+model Integration {
+  id                String              @id @default(cuid())
+  shopId            String
+  category          IntegrationCategory
+  provider          String // "whatsapp", "leopards", "safepay"; allowed pairs in CHECK
+  externalAccountId String? // e.g. WhatsApp phone_number_id
+  status            IntegrationStatus   @default(DISCONNECTED)
+  encryptedConfig   String? // secrets, encrypted by the app. Never plaintext.
+  keyVersion        Int                 @default(1)
+  settings          Json? // non-secret options only
+  createdAt         DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime            @updatedAt @db.Timestamptz(3)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Restrict)
+
+  channelIdentities CustomerChannelIdentity[]
+  shipments         Shipment[]
+  webhookEvents     WebhookEvent[]
+
+  @@unique([shopId, provider, externalAccountId]) // reconnect reuses the row
+  @@unique([id, shopId, category])
+  @@unique([id, shopId, category, provider])
+}
+
+// ---------------------------------------------------------------- Customers and messaging
+
+model Customer {
+  id        String   @id @default(cuid())
+  shopId    String
+  name      String?
+  phone     String? // E.164
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Restrict)
+
+  channelIdentities CustomerChannelIdentity[]
+  orders            Order[]
+
+  @@unique([id, shopId])
+  @@index([shopId, phone])
+}
+
+model CustomerChannelIdentity {
+  id                  String              @id @default(cuid())
+  shopId              String
+  customerId          String
+  integrationId       String
+  integrationCategory IntegrationCategory @default(MESSAGING) // CHECK
+  externalContactId   String
+  displayName         String?
+  createdAt           DateTime            @default(now()) @db.Timestamptz(3)
+
+  customer    Customer    @relation(fields: [customerId, shopId], references: [id, shopId], onDelete: Restrict)
+  integration Integration @relation(fields: [integrationId, shopId, integrationCategory], references: [id, shopId, category], onDelete: Restrict, onUpdate: NoAction)
+
+  conversations Conversation[]
+
+  @@unique([integrationId, externalContactId])
+  @@unique([id, customerId, shopId])
+  @@index([customerId, shopId])
+}
+
+model Conversation {
+  id                String             @id @default(cuid())
+  shopId            String
+  channelIdentityId String
+  customerId        String // kept in step with the identity by the FK (ON UPDATE CASCADE)
+  status            ConversationStatus @default(OPEN)
+  lastMessageAt     DateTime           @default(now()) @db.Timestamptz(3)
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+
+  channelIdentity CustomerChannelIdentity @relation(fields: [channelIdentityId, customerId, shopId], references: [id, customerId, shopId], onDelete: Restrict)
+
+  messages    Message[]
+  extractions OrderExtraction[]
+  orders      Order[]
+
+  @@unique([id, shopId])
+  @@unique([id, customerId, shopId])
+  @@index([shopId, status, lastMessageAt])
+  @@index([channelIdentityId])
+}
+
+model Message {
+  id                String           @id @default(cuid())
+  shopId            String
+  conversationId    String
+  externalMessageId String? // provider id; null only for unsent local messages
+  direction         MessageDirection
+  type              MessageType      @default(TEXT)
+  body              String?
+  mediaStorageKey   String?
+  sentAt            DateTime         @db.Timestamptz(3)
+  createdAt         DateTime         @default(now()) @db.Timestamptz(3)
+
+  conversation Conversation @relation(fields: [conversationId, shopId], references: [id, shopId], onDelete: Cascade)
+
+  @@unique([shopId, externalMessageId])
+  @@index([conversationId, sentAt])
+}
+
+// ---------------------------------------------------------------- AI extraction
+
+model OrderExtraction {
+  id             String           @id @default(cuid())
+  shopId         String
+  conversationId String
+  status         ExtractionStatus @default(PENDING)
+  sourceUntil    DateTime         @db.Timestamptz(3) // newest message included
+  result         Json?
+  confidence     Float? // 0..1, CHECK
+  modelName      String?
+  attempts       Int              @default(0)
+  lockedAt       DateTime?        @db.Timestamptz(3)
+  lastError      String?
+  completedAt    DateTime?        @db.Timestamptz(3)
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
+
+  conversation Conversation @relation(fields: [conversationId, shopId], references: [id, shopId], onDelete: Cascade)
+
+  orders Order[]
+
+  @@unique([id, conversationId, shopId])
+  @@index([conversationId, createdAt])
+  @@index([status, createdAt]) // worker queue
+}
+
+// ---------------------------------------------------------------- Catalogue
+
+model Product {
+  id        String   @id @default(cuid())
+  shopId    String
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Restrict)
+
+  variants ProductVariant[]
+
+  @@unique([id, shopId])
+  @@index([shopId, active, name])
+}
+
+// Every product has at least one variant; price and SKU live here only.
+model ProductVariant {
+  id         String   @id @default(cuid())
+  shopId     String
+  productId  String
+  name       String? // null for the default variant, else e.g. "M / Black"
+  sku        String?
+  priceMinor Int
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  product Product @relation(fields: [productId, shopId], references: [id, shopId], onDelete: Cascade)
+
+  orderItems OrderItem[]
+
+  @@unique([id, shopId])
+  @@unique([shopId, sku])
+  @@index([productId])
+}
+
+// ---------------------------------------------------------------- Orders
+
+model Order {
+  id                String      @id @default(cuid())
+  shopId            String
+  customerId        String?
+  conversationId    String?
+  extractionId      String?
+  status            OrderStatus @default(DRAFT)
+  // Delivery snapshot: may be incomplete while DRAFT.
+  customerName      String?
+  customerPhone     String?
+  shippingAddress   String?
+  cityName          String?
+  codAmountMinor    Int         @default(0) // what the courier collects
+  notes             String?
+  createdByUserId   String? // null = created from AI output by the system
+  confirmedByUserId String?
+  confirmedAt       DateTime?   @db.Timestamptz(3)
+  createdAt         DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime    @updatedAt @db.Timestamptz(3)
+
+  shop         Shop             @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  customer     Customer?        @relation(fields: [customerId, shopId], references: [id, shopId], onDelete: NoAction)
+  conversation Conversation?    @relation(fields: [conversationId, customerId, shopId], references: [id, customerId, shopId], onDelete: NoAction)
+  extraction   OrderExtraction? @relation(fields: [extractionId, conversationId, shopId], references: [id, conversationId, shopId], onDelete: NoAction)
+  createdBy    Membership?      @relation("OrderCreatedBy", fields: [shopId, createdByUserId], references: [shopId, userId], onDelete: NoAction)
+  confirmedBy  Membership?      @relation("OrderConfirmedBy", fields: [shopId, confirmedByUserId], references: [shopId, userId], onDelete: NoAction)
+
+  items     OrderItem[]
+  shipments Shipment[]
+
+  @@unique([id, shopId])
+  @@index([shopId, status, createdAt])
+  @@index([shopId, createdAt])
+  @@index([customerId])
+  @@index([conversationId])
+  @@index([extractionId])
+}
+
+model OrderItem {
+  id             String  @id @default(cuid())
+  shopId         String
+  orderId        String
+  variantId      String? // null for a typed-in item
+  productName    String // snapshot
+  variantName    String? // snapshot
+  sku            String? // snapshot
+  quantity       Int
+  unitPriceMinor Int
+
+  order   Order           @relation(fields: [orderId, shopId], references: [id, shopId], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId, shopId], references: [id, shopId], onDelete: NoAction)
+
+  @@index([orderId])
+  @@index([variantId])
+}
+
+// ---------------------------------------------------------------- Shipping
+
+model Shipment {
+  id                  String              @id @default(cuid())
+  shopId              String
+  orderId             String
+  integrationId       String
+  integrationCategory IntegrationCategory @default(COURIER) // CHECK
+  provider            String // held equal to Integration.provider by the FK
+  idempotencyKey      String
+  bookingStatus       BookingStatus       @default(PENDING)
+  deliveryStatus      DeliveryStatus      @default(PENDING)
+  trackingNumber      String?
+  bookingRequest      Json? // no secrets
+  bookingResponse     Json?
+  lastError           String?
+  bookedAt            DateTime?           @db.Timestamptz(3)
+  deliveredAt         DateTime?           @db.Timestamptz(3)
+  lastSyncedAt        DateTime?           @db.Timestamptz(3)
+  createdAt           DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime            @updatedAt @db.Timestamptz(3)
+
+  order       Order       @relation(fields: [orderId, shopId], references: [id, shopId], onDelete: Restrict)
+  integration Integration @relation(fields: [integrationId, shopId, integrationCategory, provider], references: [id, shopId, category, provider], onDelete: Restrict, onUpdate: NoAction)
+
+  events ShipmentEvent[]
+
+  @@unique([shopId, idempotencyKey])
+  @@unique([provider, trackingNumber])
+  @@index([orderId])
+  @@index([integrationId])
+  @@index([shopId, deliveryStatus, createdAt])
+  @@index([bookingStatus, deliveryStatus, lastSyncedAt]) // sync worker
+}
+
+model ShipmentEvent {
+  id          String         @id @default(cuid())
+  shipmentId  String
+  status      DeliveryStatus
+  rawStatus   String
+  description String?
+  occurredAt  DateTime       @db.Timestamptz(3)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@unique([shipmentId, rawStatus, occurredAt])
+}
+
+// Courier's own city list (global reference data).
+model CourierCity {
+  provider       String
+  externalCityId String
+  name           String
+
+  @@id([provider, externalCityId])
+  @@index([provider, name])
+}
+
+// ---------------------------------------------------------------- Billing (shop pays Cartsol)
+
+model Subscription {
+  shopId            String             @id
+  planCode          String // plans are defined in code
+  status            SubscriptionStatus @default(TRIALING)
+  trialEndsAt       DateTime?          @db.Timestamptz(3)
+  currentPeriodEnd  DateTime?          @db.Timestamptz(3)
+  cancelAtPeriodEnd Boolean            @default(false)
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+
+  shop     Shop                  @relation(fields: [shopId], references: [id], onDelete: Restrict)
+  payments SubscriptionPayment[]
+
+  @@index([status, currentPeriodEnd])
+}
+
+model SubscriptionPayment {
+  id                String        @id @default(cuid())
+  shopId            String
+  provider          String // "safepay" or "manual"
+  providerPaymentId String?
+  planCode          String // snapshot
+  amountMinor       Int // snapshot
+  status            PaymentStatus @default(PENDING)
+  periodStart       DateTime      @db.Timestamptz(3)
+  periodEnd         DateTime      @db.Timestamptz(3)
+  paidAt            DateTime?     @db.Timestamptz(3)
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @db.Timestamptz(3)
+
+  subscription Subscription @relation(fields: [shopId], references: [shopId], onDelete: Restrict)
+
+  @@unique([provider, providerPaymentId])
+  @@index([shopId, createdAt])
+}
+
+// ---------------------------------------------------------------- Webhook inbox
+
+model WebhookEvent {
+  id            String        @id @default(cuid())
+  provider      String
+  dedupeKey     String // provider event id, else SHA-256 of the raw body
+  integrationId String? // null until resolved; the shop comes from it
+  eventType     String
+  payload       String? // encrypted raw body
+  keyVersion    Int           @default(1)
+  status        WebhookStatus @default(PENDING)
+  attempts      Int           @default(0)
+  nextAttemptAt DateTime      @default(now()) @db.Timestamptz(3)
+  lockedAt      DateTime?     @db.Timestamptz(3)
+  lastError     String?
+  processedAt   DateTime?     @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+
+  integration Integration? @relation(fields: [integrationId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, dedupeKey])
+  @@index([status, nextAttemptAt])
+  @@index([integrationId])
+  @@index([createdAt])
+}
