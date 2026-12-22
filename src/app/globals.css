@@ -1,26 +1,242 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Dark mode is controlled by the .dark class */
+@custom-variant dark (&:is(.dark *));
+
+/* =========================================
+   LIGHT THEME
+========================================= */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Base */
+  --background: #f8fafc;
+  --foreground: #0f172a;
+
+  /* Card */
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+
+  /* Popover */
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* Primary - Cartsol Teal */
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+
+  /* Secondary */
+  --secondary: #fffbeb;
+  --secondary-foreground: #92400e;
+
+  /* Muted */
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+
+  /* Accent - Amber surface */
+  --accent: #fffbeb;
+  --accent-foreground: #92400e;
+
+  /* Semantic colors */
+  --destructive: #b91c1c;
+  --success: #15803d;
+  --danger: #b91c1c;
+
+  /* Form elements */
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #0f766e;
+
+  /* Cartsol Amber */
+  --brand-amber: #b45309;
+  --brand-amber-foreground: #ffffff;
+  --brand-amber-surface: #fffbeb;
+
+  /* Charts */
+  --chart-1: #0f766e;
+  --chart-2: #b45309;
+  --chart-3: #0d9488;
+  --chart-4: #d97706;
+  --chart-5: #64748b;
+
+  /* Radius */
+  --radius: 0.625rem;
+
+  /* Sidebar */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #0f766e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #fffbeb;
+  --sidebar-accent-foreground: #92400e;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #0f766e;
 }
+
+/* =========================================
+   DARK THEME
+========================================= */
+
+.dark {
+  color-scheme: dark;
+
+  /* Base */
+  --background: #0b1220;
+  --foreground: #e5e7eb;
+
+  /* Card */
+  --card: #111a2b;
+  --card-foreground: #e5e7eb;
+
+  /* Popover */
+  --popover: #111a2b;
+  --popover-foreground: #e5e7eb;
+
+  /* Primary - Cartsol Teal */
+  --primary: #2dd4bf;
+  --primary-foreground: #042f2e;
+
+  /* Secondary */
+  --secondary: #3b2a12;
+  --secondary-foreground: #fbbf24;
+
+  /* Muted */
+  --muted: #162033;
+  --muted-foreground: #94a3b8;
+
+  /* Accent - Amber surface */
+  --accent: #3b2a12;
+  --accent-foreground: #fbbf24;
+
+  /* Semantic colors */
+  --destructive: #f87171;
+  --success: #4ade80;
+  --danger: #f87171;
+
+  /* Form elements */
+  --border: #1f2a3d;
+  --input: #1f2a3d;
+  --ring: #2dd4bf;
+
+  /* Cartsol Amber */
+  --brand-amber: #fbbf24;
+  --brand-amber-foreground: #422006;
+  --brand-amber-surface: #3b2a12;
+
+  /* Charts */
+  --chart-1: #2dd4bf;
+  --chart-2: #fbbf24;
+  --chart-3: #14b8a6;
+  --chart-4: #f59e0b;
+  --chart-5: #94a3b8;
+
+  /* Sidebar */
+  --sidebar: #111a2b;
+  --sidebar-foreground: #e5e7eb;
+  --sidebar-primary: #2dd4bf;
+  --sidebar-primary-foreground: #042f2e;
+  --sidebar-accent: #3b2a12;
+  --sidebar-accent-foreground: #fbbf24;
+  --sidebar-border: #1f2a3d;
+  --sidebar-ring: #2dd4bf;
+}
+
+/* =========================================
+   TAILWIND THEME MAPPING
+========================================= */
 
 @theme inline {
+  /* Typography */
+  --font-sans: var(--font-inter, Arial, Helvetica, sans-serif);
+  --font-heading: var(--font-inter, Arial, Helvetica, sans-serif);
+
+  /* Base */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  /* Card */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  /* Popover */
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* Primary */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  /* Secondary */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  /* Muted */
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  /* Accent */
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  /* Semantic */
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+
+  /* Forms */
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Cartsol brand */
+  --color-brand-amber: var(--brand-amber);
+  --color-brand-amber-foreground: var(--brand-amber-foreground);
+  --color-brand-amber-surface: var(--brand-amber-surface);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Sidebar */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Radius */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* =========================================
+   BASE STYLES
+========================================= */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  html {
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
 }
