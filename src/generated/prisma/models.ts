@@ -9,9 +9,9 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User'
-export type * from './models/AuthIdentity'
+export type * from './models/Account'
 export type * from './models/Session'
-export type * from './models/AuthToken'
+export type * from './models/Verification'
 export type * from './models/Shop'
 export type * from './models/Membership'
 export type * from './models/Integration'

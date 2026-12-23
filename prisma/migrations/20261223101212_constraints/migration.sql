@@ -1,4 +1,3 @@
--- This is an empty migration.
 -- 1. WHAT: a WhatsApp number can be active in only one shop.
 --    WHY:  otherwise another shop could receive your messages.
 CREATE UNIQUE INDEX "Integration_live_messaging_account_key"
@@ -32,8 +31,6 @@ CREATE UNIQUE INDEX "Shipment_one_live_per_order_key"
   ON "Shipment" ("orderId")
   WHERE "bookingStatus" IN ('PENDING', 'UNCERTAIN')
      OR ("bookingStatus" = 'BOOKED' AND "deliveryStatus" NOT IN ('CANCELLED', 'RETURNED'));
-
-
 -- 7. WHAT: email is lowercase and trimmed.
 --    WHY:  Ali@x.com and ali@x.com would become two accounts.
 ALTER TABLE "User" ADD CONSTRAINT "User_email_normalized_chk"

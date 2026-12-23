@@ -192,7 +192,6 @@ export type MembershipWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Membership"> | Date | string
   shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.ShopWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  sessions?: Prisma.SessionListRelationFilter
   createdOrders?: Prisma.OrderListRelationFilter
   confirmedOrders?: Prisma.OrderListRelationFilter
 }
@@ -206,7 +205,6 @@ export type MembershipOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   shop?: Prisma.ShopOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
-  sessions?: Prisma.SessionOrderByRelationAggregateInput
   createdOrders?: Prisma.OrderOrderByRelationAggregateInput
   confirmedOrders?: Prisma.OrderOrderByRelationAggregateInput
 }
@@ -224,7 +222,6 @@ export type MembershipWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Membership"> | Date | string
   shop?: Prisma.XOR<Prisma.ShopScalarRelationFilter, Prisma.ShopWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  sessions?: Prisma.SessionListRelationFilter
   createdOrders?: Prisma.OrderListRelationFilter
   confirmedOrders?: Prisma.OrderListRelationFilter
 }, "shopId_userId">
@@ -260,7 +257,6 @@ export type MembershipCreateInput = {
   updatedAt?: Date | string
   shop: Prisma.ShopCreateNestedOneWithoutMembershipsInput
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
-  sessions?: Prisma.SessionCreateNestedManyWithoutActiveMembershipInput
   createdOrders?: Prisma.OrderCreateNestedManyWithoutCreatedByInput
   confirmedOrders?: Prisma.OrderCreateNestedManyWithoutConfirmedByInput
 }
@@ -272,7 +268,6 @@ export type MembershipUncheckedCreateInput = {
   disabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveMembershipInput
   createdOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutCreatedByInput
   confirmedOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutConfirmedByInput
 }
@@ -284,7 +279,6 @@ export type MembershipUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   shop?: Prisma.ShopUpdateOneRequiredWithoutMembershipsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
-  sessions?: Prisma.SessionUpdateManyWithoutActiveMembershipNestedInput
   createdOrders?: Prisma.OrderUpdateManyWithoutCreatedByNestedInput
   confirmedOrders?: Prisma.OrderUpdateManyWithoutConfirmedByNestedInput
 }
@@ -296,7 +290,6 @@ export type MembershipUncheckedUpdateInput = {
   disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveMembershipNestedInput
   createdOrders?: Prisma.OrderUncheckedUpdateManyWithoutCreatedByNestedInput
   confirmedOrders?: Prisma.OrderUncheckedUpdateManyWithoutConfirmedByNestedInput
 }
@@ -336,11 +329,6 @@ export type MembershipOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type MembershipNullableScalarRelationFilter = {
-  is?: Prisma.MembershipWhereInput | null
-  isNot?: Prisma.MembershipWhereInput | null
-}
-
 export type MembershipShopIdUserIdCompoundUniqueInput = {
   shopId: string
   userId: string
@@ -371,6 +359,11 @@ export type MembershipMinOrderByAggregateInput = {
   disabledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type MembershipNullableScalarRelationFilter = {
+  is?: Prisma.MembershipWhereInput | null
+  isNot?: Prisma.MembershipWhereInput | null
 }
 
 export type MembershipCreateNestedManyWithoutUserInput = {
@@ -413,22 +406,6 @@ export type MembershipUncheckedUpdateManyWithoutUserNestedInput = {
   update?: Prisma.MembershipUpdateWithWhereUniqueWithoutUserInput | Prisma.MembershipUpdateWithWhereUniqueWithoutUserInput[]
   updateMany?: Prisma.MembershipUpdateManyWithWhereWithoutUserInput | Prisma.MembershipUpdateManyWithWhereWithoutUserInput[]
   deleteMany?: Prisma.MembershipScalarWhereInput | Prisma.MembershipScalarWhereInput[]
-}
-
-export type MembershipCreateNestedOneWithoutSessionsInput = {
-  create?: Prisma.XOR<Prisma.MembershipCreateWithoutSessionsInput, Prisma.MembershipUncheckedCreateWithoutSessionsInput>
-  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutSessionsInput
-  connect?: Prisma.MembershipWhereUniqueInput
-}
-
-export type MembershipUpdateOneWithoutSessionsNestedInput = {
-  create?: Prisma.XOR<Prisma.MembershipCreateWithoutSessionsInput, Prisma.MembershipUncheckedCreateWithoutSessionsInput>
-  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutSessionsInput
-  upsert?: Prisma.MembershipUpsertWithoutSessionsInput
-  disconnect?: Prisma.MembershipWhereInput | boolean
-  delete?: Prisma.MembershipWhereInput | boolean
-  connect?: Prisma.MembershipWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.MembershipUpdateToOneWithWhereWithoutSessionsInput, Prisma.MembershipUpdateWithoutSessionsInput>, Prisma.MembershipUncheckedUpdateWithoutSessionsInput>
 }
 
 export type MembershipCreateNestedManyWithoutShopInput = {
@@ -515,7 +492,6 @@ export type MembershipCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   shop: Prisma.ShopCreateNestedOneWithoutMembershipsInput
-  sessions?: Prisma.SessionCreateNestedManyWithoutActiveMembershipInput
   createdOrders?: Prisma.OrderCreateNestedManyWithoutCreatedByInput
   confirmedOrders?: Prisma.OrderCreateNestedManyWithoutConfirmedByInput
 }
@@ -526,7 +502,6 @@ export type MembershipUncheckedCreateWithoutUserInput = {
   disabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveMembershipInput
   createdOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutCreatedByInput
   confirmedOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutConfirmedByInput
 }
@@ -569,73 +544,12 @@ export type MembershipScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Membership"> | Date | string
 }
 
-export type MembershipCreateWithoutSessionsInput = {
-  role?: $Enums.MembershipRole
-  disabledAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  shop: Prisma.ShopCreateNestedOneWithoutMembershipsInput
-  user: Prisma.UserCreateNestedOneWithoutMembershipsInput
-  createdOrders?: Prisma.OrderCreateNestedManyWithoutCreatedByInput
-  confirmedOrders?: Prisma.OrderCreateNestedManyWithoutConfirmedByInput
-}
-
-export type MembershipUncheckedCreateWithoutSessionsInput = {
-  shopId: string
-  userId: string
-  role?: $Enums.MembershipRole
-  disabledAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  createdOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutCreatedByInput
-  confirmedOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutConfirmedByInput
-}
-
-export type MembershipCreateOrConnectWithoutSessionsInput = {
-  where: Prisma.MembershipWhereUniqueInput
-  create: Prisma.XOR<Prisma.MembershipCreateWithoutSessionsInput, Prisma.MembershipUncheckedCreateWithoutSessionsInput>
-}
-
-export type MembershipUpsertWithoutSessionsInput = {
-  update: Prisma.XOR<Prisma.MembershipUpdateWithoutSessionsInput, Prisma.MembershipUncheckedUpdateWithoutSessionsInput>
-  create: Prisma.XOR<Prisma.MembershipCreateWithoutSessionsInput, Prisma.MembershipUncheckedCreateWithoutSessionsInput>
-  where?: Prisma.MembershipWhereInput
-}
-
-export type MembershipUpdateToOneWithWhereWithoutSessionsInput = {
-  where?: Prisma.MembershipWhereInput
-  data: Prisma.XOR<Prisma.MembershipUpdateWithoutSessionsInput, Prisma.MembershipUncheckedUpdateWithoutSessionsInput>
-}
-
-export type MembershipUpdateWithoutSessionsInput = {
-  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
-  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  shop?: Prisma.ShopUpdateOneRequiredWithoutMembershipsNestedInput
-  user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
-  createdOrders?: Prisma.OrderUpdateManyWithoutCreatedByNestedInput
-  confirmedOrders?: Prisma.OrderUpdateManyWithoutConfirmedByNestedInput
-}
-
-export type MembershipUncheckedUpdateWithoutSessionsInput = {
-  shopId?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
-  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
-  disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  createdOrders?: Prisma.OrderUncheckedUpdateManyWithoutCreatedByNestedInput
-  confirmedOrders?: Prisma.OrderUncheckedUpdateManyWithoutConfirmedByNestedInput
-}
-
 export type MembershipCreateWithoutShopInput = {
   role?: $Enums.MembershipRole
   disabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
-  sessions?: Prisma.SessionCreateNestedManyWithoutActiveMembershipInput
   createdOrders?: Prisma.OrderCreateNestedManyWithoutCreatedByInput
   confirmedOrders?: Prisma.OrderCreateNestedManyWithoutConfirmedByInput
 }
@@ -646,7 +560,6 @@ export type MembershipUncheckedCreateWithoutShopInput = {
   disabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveMembershipInput
   createdOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutCreatedByInput
   confirmedOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutConfirmedByInput
 }
@@ -684,7 +597,6 @@ export type MembershipCreateWithoutCreatedOrdersInput = {
   updatedAt?: Date | string
   shop: Prisma.ShopCreateNestedOneWithoutMembershipsInput
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
-  sessions?: Prisma.SessionCreateNestedManyWithoutActiveMembershipInput
   confirmedOrders?: Prisma.OrderCreateNestedManyWithoutConfirmedByInput
 }
 
@@ -695,7 +607,6 @@ export type MembershipUncheckedCreateWithoutCreatedOrdersInput = {
   disabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveMembershipInput
   confirmedOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutConfirmedByInput
 }
 
@@ -711,7 +622,6 @@ export type MembershipCreateWithoutConfirmedOrdersInput = {
   updatedAt?: Date | string
   shop: Prisma.ShopCreateNestedOneWithoutMembershipsInput
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
-  sessions?: Prisma.SessionCreateNestedManyWithoutActiveMembershipInput
   createdOrders?: Prisma.OrderCreateNestedManyWithoutCreatedByInput
 }
 
@@ -722,7 +632,6 @@ export type MembershipUncheckedCreateWithoutConfirmedOrdersInput = {
   disabledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutActiveMembershipInput
   createdOrders?: Prisma.OrderUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -749,7 +658,6 @@ export type MembershipUpdateWithoutCreatedOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   shop?: Prisma.ShopUpdateOneRequiredWithoutMembershipsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
-  sessions?: Prisma.SessionUpdateManyWithoutActiveMembershipNestedInput
   confirmedOrders?: Prisma.OrderUpdateManyWithoutConfirmedByNestedInput
 }
 
@@ -760,7 +668,6 @@ export type MembershipUncheckedUpdateWithoutCreatedOrdersInput = {
   disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveMembershipNestedInput
   confirmedOrders?: Prisma.OrderUncheckedUpdateManyWithoutConfirmedByNestedInput
 }
 
@@ -782,7 +689,6 @@ export type MembershipUpdateWithoutConfirmedOrdersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   shop?: Prisma.ShopUpdateOneRequiredWithoutMembershipsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
-  sessions?: Prisma.SessionUpdateManyWithoutActiveMembershipNestedInput
   createdOrders?: Prisma.OrderUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -793,7 +699,6 @@ export type MembershipUncheckedUpdateWithoutConfirmedOrdersInput = {
   disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveMembershipNestedInput
   createdOrders?: Prisma.OrderUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -811,7 +716,6 @@ export type MembershipUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   shop?: Prisma.ShopUpdateOneRequiredWithoutMembershipsNestedInput
-  sessions?: Prisma.SessionUpdateManyWithoutActiveMembershipNestedInput
   createdOrders?: Prisma.OrderUpdateManyWithoutCreatedByNestedInput
   confirmedOrders?: Prisma.OrderUpdateManyWithoutConfirmedByNestedInput
 }
@@ -822,7 +726,6 @@ export type MembershipUncheckedUpdateWithoutUserInput = {
   disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveMembershipNestedInput
   createdOrders?: Prisma.OrderUncheckedUpdateManyWithoutCreatedByNestedInput
   confirmedOrders?: Prisma.OrderUncheckedUpdateManyWithoutConfirmedByNestedInput
 }
@@ -849,7 +752,6 @@ export type MembershipUpdateWithoutShopInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
-  sessions?: Prisma.SessionUpdateManyWithoutActiveMembershipNestedInput
   createdOrders?: Prisma.OrderUpdateManyWithoutCreatedByNestedInput
   confirmedOrders?: Prisma.OrderUpdateManyWithoutConfirmedByNestedInput
 }
@@ -860,7 +762,6 @@ export type MembershipUncheckedUpdateWithoutShopInput = {
   disabledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  sessions?: Prisma.SessionUncheckedUpdateManyWithoutActiveMembershipNestedInput
   createdOrders?: Prisma.OrderUncheckedUpdateManyWithoutCreatedByNestedInput
   confirmedOrders?: Prisma.OrderUncheckedUpdateManyWithoutConfirmedByNestedInput
 }
@@ -879,13 +780,11 @@ export type MembershipUncheckedUpdateManyWithoutShopInput = {
  */
 
 export type MembershipCountOutputType = {
-  sessions: number
   createdOrders: number
   confirmedOrders: number
 }
 
 export type MembershipCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  sessions?: boolean | MembershipCountOutputTypeCountSessionsArgs
   createdOrders?: boolean | MembershipCountOutputTypeCountCreatedOrdersArgs
   confirmedOrders?: boolean | MembershipCountOutputTypeCountConfirmedOrdersArgs
 }
@@ -898,13 +797,6 @@ export type MembershipCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.E
    * Select specific fields to fetch from the MembershipCountOutputType
    */
   select?: Prisma.MembershipCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * MembershipCountOutputType without action
- */
-export type MembershipCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.SessionWhereInput
 }
 
 /**
@@ -931,7 +823,6 @@ export type MembershipSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   updatedAt?: boolean
   shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  sessions?: boolean | Prisma.Membership$sessionsArgs<ExtArgs>
   createdOrders?: boolean | Prisma.Membership$createdOrdersArgs<ExtArgs>
   confirmedOrders?: boolean | Prisma.Membership$confirmedOrdersArgs<ExtArgs>
   _count?: boolean | Prisma.MembershipCountOutputTypeDefaultArgs<ExtArgs>
@@ -972,7 +863,6 @@ export type MembershipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type MembershipInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   shop?: boolean | Prisma.ShopDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  sessions?: boolean | Prisma.Membership$sessionsArgs<ExtArgs>
   createdOrders?: boolean | Prisma.Membership$createdOrdersArgs<ExtArgs>
   confirmedOrders?: boolean | Prisma.Membership$confirmedOrdersArgs<ExtArgs>
   _count?: boolean | Prisma.MembershipCountOutputTypeDefaultArgs<ExtArgs>
@@ -991,7 +881,6 @@ export type $MembershipPayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     shop: Prisma.$ShopPayload<ExtArgs>
     user: Prisma.$UserPayload<ExtArgs>
-    sessions: Prisma.$SessionPayload<ExtArgs>[]
     createdOrders: Prisma.$OrderPayload<ExtArgs>[]
     confirmedOrders: Prisma.$OrderPayload<ExtArgs>[]
   }
@@ -1398,7 +1287,6 @@ export interface Prisma__MembershipClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   shop<T extends Prisma.ShopDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ShopDefaultArgs<ExtArgs>>): Prisma.Prisma__ShopClient<runtime.Types.Result.GetResult<Prisma.$ShopPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  sessions<T extends Prisma.Membership$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdOrders<T extends Prisma.Membership$createdOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$createdOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   confirmedOrders<T extends Prisma.Membership$confirmedOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$confirmedOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1834,30 +1722,6 @@ export type MembershipDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many Memberships to delete.
    */
   limit?: number
-}
-
-/**
- * Membership.sessions
- */
-export type Membership$sessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Session
-   */
-  select?: Prisma.SessionSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Session
-   */
-  omit?: Prisma.SessionOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.SessionInclude<ExtArgs> | null
-  where?: Prisma.SessionWhereInput
-  orderBy?: Prisma.SessionOrderByWithRelationInput | Prisma.SessionOrderByWithRelationInput[]
-  cursor?: Prisma.SessionWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.SessionScalarFieldEnum | Prisma.SessionScalarFieldEnum[]
 }
 
 /**
