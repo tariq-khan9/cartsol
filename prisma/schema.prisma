@@ -21,11 +21,6 @@ enum MembershipRole {
   OPERATOR
 }
 
-enum AuthTokenPurpose {
-  EMAIL_VERIFICATION
-  PASSWORD_RESET
-}
-
 enum IntegrationCategory {
   MESSAGING
   COURIER
@@ -113,61 +108,68 @@ enum WebhookStatus {
 // ---------------------------------------------------------------- Identity
 
 model User {
-  id              String    @id @default(cuid())
-  email           String    @unique // lowercase, CHECK
-  name            String?
-  passwordHash    String? // null for Google-only accounts
-  emailVerifiedAt DateTime? @db.Timestamptz(3)
-  disabledAt      DateTime? @db.Timestamptz(3)
-  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique // lowercase, CHECK
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
 
-  identities  AuthIdentity[]
+  accounts    Account[]
   sessions    Session[]
-  tokens      AuthToken[]
   memberships Membership[]
 }
 
-model AuthIdentity {
-  id             String   @id @default(cuid())
-  userId         String
-  provider       String // "google"
-  providerUserId String
-  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+// Better Auth tables: Account, Session, Verification. Its field names must stay as they are.
+
+// One row per way of signing in: providerId "credential" (email + password hash) or "google".
+model Account {
+  id                    String    @id @default(cuid())
+  userId                String
+  accountId             String
+  providerId            String
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([provider, providerUserId])
-  @@unique([userId, provider])
+  @@unique([providerId, accountId])
+  @@index([userId])
 }
 
 model Session {
-  id           String   @id @default(cuid())
-  userId       String
-  tokenHash    String   @unique
-  activeShopId String?
-  expiresAt    DateTime @db.Timestamptz(3)
-  createdAt    DateTime @default(now()) @db.Timestamptz(3)
-
-  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  activeMembership Membership? @relation(fields: [activeShopId, userId], references: [shopId, userId], onDelete: Cascade)
-
-  @@index([userId])
-  @@index([expiresAt])
-}
-
-model AuthToken {
-  id        String           @id @default(cuid())
+  id        String   @id @default(cuid())
   userId    String
-  purpose   AuthTokenPurpose
-  tokenHash String           @unique
-  expiresAt DateTime         @db.Timestamptz(3)
-  usedAt    DateTime?        @db.Timestamptz(3)
-  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+  token     String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId, purpose])
+  @@index([userId])
+}
+
+// Password-reset tokens and similar one-time values.
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
 }
 
 // ---------------------------------------------------------------- Tenancy
@@ -200,9 +202,8 @@ model Membership {
   shop Shop @relation(fields: [shopId], references: [id], onDelete: Restrict)
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 
-  sessions        Session[]
-  createdOrders   Order[]   @relation("OrderCreatedBy")
-  confirmedOrders Order[]   @relation("OrderConfirmedBy")
+  createdOrders   Order[] @relation("OrderCreatedBy")
+  confirmedOrders Order[] @relation("OrderConfirmedBy")
 
   @@id([shopId, userId])
   @@index([userId])

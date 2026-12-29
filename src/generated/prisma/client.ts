@@ -47,20 +47,20 @@ export { Prisma }
  */
 export type User = Prisma.UserModel
 /**
- * Model AuthIdentity
+ * Model Account
  * 
  */
-export type AuthIdentity = Prisma.AuthIdentityModel
+export type Account = Prisma.AccountModel
 /**
  * Model Session
  * 
  */
 export type Session = Prisma.SessionModel
 /**
- * Model AuthToken
+ * Model Verification
  * 
  */
-export type AuthToken = Prisma.AuthTokenModel
+export type Verification = Prisma.VerificationModel
 /**
  * Model Shop
  * 

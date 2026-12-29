@@ -17,14 +17,6 @@ export const MembershipRole = {
 export type MembershipRole = (typeof MembershipRole)[keyof typeof MembershipRole]
 
 
-export const AuthTokenPurpose = {
-  EMAIL_VERIFICATION: 'EMAIL_VERIFICATION',
-  PASSWORD_RESET: 'PASSWORD_RESET'
-} as const
-
-export type AuthTokenPurpose = (typeof AuthTokenPurpose)[keyof typeof AuthTokenPurpose]
-
-
 export const IntegrationCategory = {
   MESSAGING: 'MESSAGING',
   COURIER: 'COURIER',
