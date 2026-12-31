@@ -27,14 +27,15 @@ export default function SignUpPage() {
         name,
         email,
         password,
+        callbackURL: "/login?verified=1",
       });
 
       if (error) {
-        setError(error.message || "Unable to create your account.");
+        setError(error.message || "Unable to create account.");
         return;
       }
 
-      router.push("/onboarding");
+      router.push("/verify-email");
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
