@@ -1,66 +1,63 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import SignOutButton from "./signout-button";
+import { getShopContext } from "@/lib/server/shop-context";
 
 export default async function DashboardPage() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const result = await getShopContext();
 
-  if (!session) {
-    redirect("/login");
+  if (result.status !== "ok") {
+    throw new Error("Unable to load dashboard shop context.");
   }
 
-  const membership = await prisma.membership.findFirst({
-    where: {
-      userId: session.user.id,
-    },
-    select: {
-      shop: {
-        select: {
-          id: true,
-          name: true,
-        },
-      },
-    },
-  });
-
-  if (!membership) {
-    redirect("/onboarding");
-  }
+  const { context } = result;
 
   return (
-    <main className="min-h-screen p-5 sm:p-8">
-      <div className="mx-auto max-w-5xl">
-        <header className="flex items-center justify-between border-b pb-5">
+    <div className="mx-auto max-w-6xl space-y-8">
+      {/* Page heading */}
+      <section>
+        <p className="text-sm font-medium text-primary">SELLER WORKSPACE</p>
+
+        <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+          Welcome back, {context.userName}
+        </h1>
+
+        <p className="mt-2 text-sm text-muted-foreground">
+          Manage your shop and WhatsApp orders from one place.
+        </p>
+      </section>
+
+      {/* Shop information */}
+      <section className="rounded-xl border bg-card p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-xl font-semibold">Cartsol</h1>
-            <p className="text-sm text-muted-foreground">Seller Dashboard</p>
-          </div>
+            <p className="text-sm text-muted-foreground">CURRENT SHOP</p>
 
-          <SignOutButton />
-        </header>
-
-        <section className="mt-8">
-          <p className="text-sm text-muted-foreground">Welcome back,</p>
-
-          <h2 className="mt-1 text-2xl font-semibold">{session.user.name}</h2>
-
-          <div className="mt-6 rounded-xl border bg-card p-5">
-            <p className="text-sm text-muted-foreground">Your shop</p>
-
-            <h3 className="mt-2 text-xl font-semibold">
-              {membership.shop.name}
-            </h3>
+            <h2 className="mt-1 text-xl font-semibold">{context.shopName}</h2>
 
             <p className="mt-1 text-sm text-muted-foreground">
-              {session.user.email}
+              {context.userEmail}
             </p>
           </div>
-        </section>
-      </div>
-    </main>
+
+          <div className="inline-flex w-fit items-center gap-2 rounded-full bg-brand-amber-surface px-3 py-1.5 text-sm font-medium text-brand-amber">
+            <span className="size-2 rounded-full bg-brand-amber" />
+            COD workspace
+          </div>
+        </div>
+      </section>
+
+      {/* Empty state */}
+      <section className="rounded-xl border border-dashed bg-card p-8 text-center sm:p-12">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <span className="text-xl font-bold">C</span>
+        </div>
+
+        <h2 className="mt-4 text-lg font-semibold">Your workspace is ready</h2>
+
+        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+          Your shop dashboard is set up. Product management, customer records,
+          and order processing will become available as we build the next
+          Cartsol modules.
+        </p>
+      </section>
+    </div>
   );
 }
